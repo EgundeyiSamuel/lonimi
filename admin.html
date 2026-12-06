@@ -48,6 +48,12 @@
   .publish .pill:hover{background:#fff;border-color:#fff}
   #log{font-size:13px;opacity:.9}
   .linkbox{margin-top:14px;padding:14px;border:1px dashed var(--line);border-radius:10px}
+  .publish .keyfix{display:block;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #333}
+  .keyfix b{color:var(--orange)}
+  .keyfix-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 6px}
+  .keyfix-row input{flex:1 1 260px;width:auto;color:var(--ink)}
+  .publish .pill.ghost{background:transparent;border-color:#fff;color:#fff}
+  .keyfix .hint{color:#bbb}
   .hidden{display:none!important}
   @media(max-width:640px){.item{grid-template-columns:90px 1fr}.fields{grid-template-columns:1fr}}
 </style>
@@ -65,12 +71,12 @@
   <!-- sign in -->
   <div class="card" id="signin">
     <h2>Sign in</h2>
-    <p class="hint">This page saves straight to your site's GitHub repository, so it needs a GitHub key that can only change this one repository. You only do this once per device.</p>
+    <p class="hint">This page saves straight to your site's GitHub repository, so it needs a GitHub key that can change this one repository. The key below never expires, so you only do this once per device.</p>
     <ol class="steps hint">
-      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new fine-grained token page</a> while signed in to the account that owns this site.</li>
-      <li>Give it a name like <b>LONIMI site</b> and pick an expiry. Under <b>Repository access</b> choose <b>Only select repositories</b> and pick this site's repository.</li>
-      <li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>. Leave everything else as it is.</li>
-      <li>Generate the token, copy it, and paste it below. It's stored only in this browser.</li>
+      <li>In GitHub, check the picture in the top-right corner is the <b class="js-owner">site owner's</b> account. If it isn't, switch accounts first.</li>
+      <li>Open <a class="js-mktoken" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">this pre-filled key page</a>. The name, <b>No expiration</b> and <b>Contents: Read and write</b> are already set.</li>
+      <li>Under <b>Repository access</b> choose <b>Only select repositories</b> and pick <b class="js-repo">this site's repository</b>. Don't use "Public repositories": that option can only read.</li>
+      <li>Press <b>Generate token</b>, copy it and paste it below. It's stored only in this browser.</li>
     </ol>
     <div class="fields">
       <div><label for="owner">GitHub account</label><input type="text" id="owner" autocomplete="off"></div>
@@ -105,7 +111,11 @@
   </div>
 </main>
 
-<div class="publish hidden" id="publishbar"><div class="wrap">
+<div class="publish hidden" id="publishbar"><div class="wrap keyfix hidden" id="keyfix">
+  <div id="keyfix-msg"></div>
+  <div class="keyfix-row"><a class="pill ghost small js-mktoken" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a new key ↗</a><input type="password" id="keyfix-token" autocomplete="off" placeholder="Paste the new key (github_pat_…)"><button class="pill" id="keyfix-go">Use this key and publish</button></div>
+  <div class="hint">Your prepared videos and edits are kept. When you make the key, pick <b class="js-repo">this site's repository</b> under "Only select repositories".</div>
+</div><div class="wrap">
   <div id="log">No changes yet.</div>
   <button class="pill" id="publish" disabled>Publish changes</button>
 </div></div>
@@ -144,27 +154,66 @@ function api(path, opts){
   if (opts.body) headers['Content-Type'] = 'application/json';
   return fetch('https://api.github.com/repos/'+S.owner+'/'+S.repo+path, { method: opts.method||'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
     .then(function(r){
-      if (!r.ok) return r.text().then(function(t){ var m=t; try{ m=JSON.parse(t).message; }catch(e){} throw new Error(r.status+' '+m); });
+      if (!r.ok) return r.text().then(function(t){ var m=t; try{ m=JSON.parse(t).message; }catch(e){} var e2 = new Error(r.status+' '+m); e2.status = r.status; e2.detail = m; throw e2; });
       return opts.raw ? r.text() : r.json();
     });
 }
 
 function setStatus(el, msg, cls){ el.textContent = msg; el.className = 'status ' + (cls||''); }
 
+/* ---------- GitHub key checks ---------- */
+function tokenURL(owner, repo){
+  return 'https://github.com/settings/personal-access-tokens/new?name=' + encodeURIComponent('LONIMI site') +
+    '&description=' + encodeURIComponent('Lets the LONIMI upload page publish to ' + owner + '/' + repo) +
+    (owner ? '&target_name=' + encodeURIComponent(owner) : '') + '&expires_in=none&contents=write';
+}
+function refreshKeyLinks(){
+  var o = $('owner').value.trim() || S.owner, r = $('repo').value.trim() || S.repo;
+  document.querySelectorAll('.js-mktoken').forEach(function(a){ a.href = tokenURL(o, r); });
+  document.querySelectorAll('.js-owner').forEach(function(b){ b.textContent = o || "site owner's"; });
+  document.querySelectorAll('.js-repo').forEach(function(b){ b.textContent = r || "this site's repository"; });
+}
+/* Plain-language reason when the failure is the key itself, else null. */
+function keyProblem(err){
+  var s = err && err.status, m = (err && err.detail) || '';
+  var where = S.owner + '/' + S.repo;
+  if (s === 401) return 'This GitHub key has expired or was deleted, so GitHub refused it.';
+  if (s === 403 && /rate limit/i.test(m)) return null;
+  if (s === 403) return 'This GitHub key can see ' + where + ' but is not allowed to change it. It needs Contents set to Read and write, with ' + S.repo + ' picked under "Only select repositories".';
+  if (s === 404) return 'This GitHub key cannot reach ' + where + '. It was probably made while signed in to a different GitHub account, or ' + S.repo + ' wasn\'t picked when it was made.';
+  return null;
+}
+function friendly(err){
+  if (err && err.status === 403 && /rate limit/i.test(err.detail || '')) return 'GitHub is limiting requests right now. Wait a few minutes and try again.';
+  if (err && /Failed to fetch|NetworkError|Load failed/i.test(err.message)) return 'Could not reach GitHub. Check your internet connection and try again.';
+  return keyProblem(err) || (err && err.message) || String(err);
+}
+/* Proves the key can write: makes a tiny unreferenced blob. Nothing on the site changes. */
+function checkWrite(){ return api('/git/blobs', { method:'POST', body:{ content:'lonimi write check', encoding:'utf-8' } }); }
+$('owner').addEventListener('input', refreshKeyLinks); $('repo').addEventListener('input', refreshKeyLinks);
+refreshKeyLinks();
+
 $('connect').onclick = function(){
   S.owner = $('owner').value.trim(); S.repo = $('repo').value.trim(); S.token = $('token').value.trim();
   if (!S.owner || !S.repo || !S.token) return setStatus($('signin-status'), 'Fill in all three fields.', 'bad');
   setStatus($('signin-status'), 'Connecting…', 'pending');
+  refreshKeyLinks();
   api('').then(function(info){
-    if (!info.permissions || !info.permissions.push) throw new Error('This token can read the repository but not change it. Give it Contents: Read and write.');
     S.branch = info.default_branch || 'main';
+    setStatus($('signin-status'), 'Checking this key can publish…', 'pending');
+    return checkWrite();
+  }).then(function(){
     return api('/contents/content.json?ref='+encodeURIComponent(S.branch), { raw:true });
   }).then(function(text){
     S.content = JSON.parse(text);
     store.set('owner', S.owner); store.set('repo', S.repo); store.set('token', S.token);
     $('signin').classList.add('hidden'); $('editor').classList.remove('hidden'); $('publishbar').classList.remove('hidden'); $('signout').classList.remove('hidden');
     renderAll(); refreshStorage();
-  }).catch(function(err){ setStatus($('signin-status'), 'Could not connect: ' + err.message, 'bad'); });
+  }).catch(function(err){
+    var kp = keyProblem(err);
+    setStatus($('signin-status'), kp ? kp + ' Make a new key with the steps above and paste it here.' : 'Could not connect: ' + friendly(err), 'bad');
+    if (kp) { $('token').value = ''; store.del('token'); $('token').focus(); }
+  });
 };
 function refreshStorage(){
   return api('/git/trees/'+S.branch+'?recursive=1').then(function(t){
@@ -483,7 +532,8 @@ $('publish').onclick = function(){
   var removals = Array.from(S.remove).filter(function(p){ return p && !used.has(p) && /^(videos|posters|images)\//.test(p); });
   var headSha, baseTree, entries = [];
   log('Preparing…');
-  api('/git/ref/heads/'+S.branch).then(function(ref){
+  $('keyfix').classList.add('hidden');
+  checkWrite().then(function(){ return api('/git/ref/heads/'+S.branch); }).then(function(ref){
     headSha = ref.object.sha; return api('/git/commits/'+headSha);
   }).then(function(c){
     baseTree = c.tree.sha;
@@ -515,8 +565,29 @@ $('publish').onclick = function(){
     log('Published. Your site updates in about a minute.');
     refreshStorage();
   }).catch(function(err){
-    log('Publishing failed: '+err.message+'. Nothing was changed on the site. Try again.');
+    var kp = keyProblem(err);
+    if (kp) {
+      log('Publishing stopped because of the GitHub key. Nothing was changed on the site.');
+      $('keyfix-msg').textContent = kp + ' Make a new key, paste it here and publish again.';
+      refreshKeyLinks(); $('keyfix').classList.remove('hidden'); $('keyfix-token').focus();
+    } else {
+      log('Publishing failed: ' + friendly(err) + ' Nothing was changed on the site. Try again.');
+    }
     btn.disabled = false;
+  });
+};
+$('keyfix-go').onclick = function(){
+  var t = $('keyfix-token').value.trim(), go = this;
+  if (!t) { $('keyfix-msg').textContent = 'Paste the new key first.'; return; }
+  var old = S.token; S.token = t; go.disabled = true;
+  $('keyfix-msg').textContent = 'Checking the new key…';
+  checkWrite().then(function(){
+    store.set('token', t); $('token').value = t; $('keyfix-token').value = '';
+    $('keyfix').classList.add('hidden'); go.disabled = false;
+    $('publish').onclick.call($('publish'));
+  }).catch(function(err){
+    S.token = old; go.disabled = false;
+    $('keyfix-msg').textContent = 'That key didn\'t work either. ' + friendly(err);
   });
 };
 })();
