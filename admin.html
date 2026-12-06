@@ -93,6 +93,11 @@
       <p class="hint">The first project is the large featured card.</p>
       <div id="list-work"></div>
     </section>
+    <section class="group" id="g-about">
+      <div class="group-head"><div><div class="eyebrow">05 / About</div><h2>About photo</h2></div></div>
+      <p class="hint">The picture next to "Behind the cut". Use a JPG or PNG. If you remove it, the frame disappears and the text fills the space.</p>
+      <div class="card" id="about-card"></div>
+    </section>
     <section class="group" id="g-shorts">
       <div class="group-head"><div><div class="eyebrow">02 / Short-form</div><h2>Shorts &amp; Reels</h2></div><button class="pill small" data-add="shorts">+ Add short</button></div>
       <div id="list-shorts"></div>
@@ -106,6 +111,7 @@
 </div></div>
 
 <input type="file" id="pick-video" accept="video/*,.mov,.mp4,.m4v,.mkv,.webm" class="hidden">
+<input type="file" id="pick-photo" accept="image/jpeg,image/png,image/webp" class="hidden">
 <input type="file" id="pick-image" accept="image/jpeg,image/png,image/webp" class="hidden">
 
 <script>
@@ -210,8 +216,62 @@ function renderAll(){
     var arr = S.content[k] = S.content[k] || [];
     $('list-'+k).innerHTML = arr.map(function(it,i){ if(!it.id) it.id = k+'-'+Math.random().toString(36).slice(2,8); return itemHTML(k,it,i,arr.length); }).join('') || '<p class="hint">Nothing here yet.</p>';
   });
+  renderAbout();
   updateBar();
 }
+var DEFAULT_PHOTO = 'pexels-16921783.jpg';
+function aboutState(){
+  var a = S.content.about;                       // undefined = untouched Canva placeholder
+  var pend = S.pending.about || {};
+  if (pend.poster) return { src: pend.posterURL, label: 'your new photo', has: true, mine: true };
+  if (!a) return { src: SITE(DEFAULT_PHOTO), label: 'placeholder (stock photo)', has: true, mine: false };
+  if (a.photo) return { src: SITE(a.photo), label: 'your photo', has: true, mine: true };
+  return { src: '', label: 'no photo (text fills the space)', has: false, mine: false };
+}
+function renderAbout(){
+  var st = aboutState(), a = S.content.about || {}, pos = a.position || 'center';
+  $('about-card').innerHTML = '<div class="item"><div class="thumb" style="aspect-ratio:4/5">'+(st.src?'<img src="'+esc(st.src)+'" alt="" style="object-position:center '+esc(pos)+'">':'No photo')+'<span class="tag">'+esc(st.label)+'</span></div><div>'+
+    '<div class="fields"><div><label>Keep in frame</label><select id="about-pos">'+['top','center','bottom'].map(function(v){return '<option value="'+v+'"'+(pos===v?' selected':'')+'>'+v.charAt(0).toUpperCase()+v.slice(1)+'</option>';}).join('')+'</select></div></div>'+
+    '<div class="actions"><button class="pill small" id="about-upload">'+(st.mine?'Replace photo':'Upload your photo')+'</button>'+(st.has?'<button class="pill small outline" id="about-remove">Remove photo</button>':'')+'</div>'+
+    '<div class="status" id="about-status"></div></div></div>';
+  $('about-upload').onclick = function(){ $('pick-photo').value=''; $('pick-photo').click(); };
+  if ($('about-remove')) $('about-remove').onclick = function(){
+    var a2 = S.content.about = S.content.about || {};
+    if (a2.photo && /^images\//.test(a2.photo)) S.remove.add(a2.photo);
+    delete S.pending.about; a2.photo = '';
+    markDirty(); renderAbout(); setStatus($('about-status'), 'Photo removed. Press Publish changes to update the site.', 'ok');
+  };
+  $('about-pos').onchange = function(){ (S.content.about = S.content.about || { photo: DEFAULT_PHOTO }).position = this.value; markDirty(); renderAbout(); };
+}
+function shrinkPhoto(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var sc = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth*sc); c.height = Math.round(img.naturalHeight*sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){ b ? resolve(b) : reject(new Error('Could not process this photo.')); }, 'image/jpeg', 0.88);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('This photo format can\'t be read here (iPhone HEIC photos often can\'t). Save it as JPG or PNG and try again.')); };
+    img.src = url;
+  });
+}
+$('pick-photo').onchange = function(){
+  var file = this.files[0]; if (!file) return;
+  setStatus($('about-status'), 'Preparing photo…', 'pending');
+  shrinkPhoto(file).then(function(blob){
+    var a = S.content.about = S.content.about || {};
+    if (a.photo && /^images\//.test(a.photo)) S.remove.add(a.photo);
+    var path = 'images/about-' + Date.now().toString(36) + '.jpg';
+    S.pending.about = { poster: { blob: blob, path: path }, posterURL: URL.createObjectURL(blob) };
+    a.photo = path; if (!a.position) a.position = 'center';
+    S.remove.delete(path);
+    markDirty(); renderAbout();
+    setStatus($('about-status'), 'Ready ('+(blob.size/1024).toFixed(0)+' KB). Use "Keep in frame" if your face is cut off, then press Publish changes.', 'ok');
+  }).catch(function(err){ setStatus($('about-status'), err.message, 'bad'); });
+};
+
 function getItem(card){ var k = card.dataset.kind, i = +card.dataset.i; return k==='showreel' ? S.content.showreel : S.content[k][i]; }
 function markDirty(){ S.dirty = true; updateBar(); }
 function updateBar(){
@@ -419,8 +479,8 @@ $('publish').onclick = function(){
   Object.keys(S.pending).forEach(function(id){ var p = S.pending[id]; if (p.video) files.push({ path:p.video.path, blob:p.video.file }); if (p.poster) files.push({ path:p.poster.path, blob:p.poster.blob }); });
   var clean = JSON.parse(JSON.stringify(S.content));
   var json = JSON.stringify(clean, null, 2) + '\n';
-  var used = new Set(); clean.work.concat(clean.shorts, [clean.showreel]).forEach(function(it){ if (it.video) used.add(it.video); if (it.poster) used.add(it.poster); });
-  var removals = Array.from(S.remove).filter(function(p){ return p && !used.has(p) && /^(videos|posters)\//.test(p); });
+  var used = new Set(); clean.work.concat(clean.shorts, [clean.showreel]).forEach(function(it){ if (it.video) used.add(it.video); if (it.poster) used.add(it.poster); }); if (clean.about && clean.about.photo) used.add(clean.about.photo);
+  var removals = Array.from(S.remove).filter(function(p){ return p && !used.has(p) && /^(videos|posters|images)\//.test(p); });
   var headSha, baseTree, entries = [];
   log('Preparing…');
   api('/git/ref/heads/'+S.branch).then(function(ref){

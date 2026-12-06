@@ -157,6 +157,19 @@
       btn.addEventListener('click', function () { openPlayer({ title: item.caption, caption: item.number, video: item.video, poster: item.poster, orientation: item.orientation || 'vertical' }); });
     });
 
+    var about = content.about;
+    if (about) {
+      var grid = document.getElementById('about-grid'), wrap = document.getElementById('about-photo-wrap');
+      var img = document.getElementById('about-photo'), note = document.getElementById('about-note');
+      if (about.photo) {
+        img.src = about.photo; img.alt = 'Portrait of LONIMI';
+        img.style.objectPosition = 'center ' + (about.position || 'center');
+        note.hidden = true; wrap.hidden = false; grid.classList.remove('no-photo');
+      } else {
+        wrap.hidden = true; grid.classList.add('no-photo');
+      }
+    }
+
     var reel = content.showreel || {};
     if (reel.poster) document.getElementById('showreel-image').src = reel.poster;
     document.getElementById('showreel-open').onclick = function () {
