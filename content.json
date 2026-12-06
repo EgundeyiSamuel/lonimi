@@ -1,5 +1,6 @@
 {
   "showreel": {
+    "id": "showreel",
     "title": "Showreel",
     "caption": "",
     "video": "",
@@ -78,8 +79,8 @@
       "id": "short-4",
       "caption": "MATILDA WOODS",
       "number": "04 / VERTICAL FRAME",
-      "video": "",
-      "poster": ""
+      "video": "videos/matilda-woods-mxc30qvm.mp4",
+      "poster": "posters/matilda-woods-mxc30qvm.jpg"
     }
   ]
 }
