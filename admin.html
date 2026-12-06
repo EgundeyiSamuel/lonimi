@@ -47,6 +47,7 @@
   .publish .pill{background:var(--orange);border-color:var(--orange);color:#111}
   .publish .pill:hover{background:#fff;border-color:#fff}
   #log{font-size:13px;opacity:.9}
+  .linkbox{margin-top:14px;padding:14px;border:1px dashed var(--line);border-radius:10px}
   .hidden{display:none!important}
   @media(max-width:640px){.item{grid-template-columns:90px 1fr}.fields{grid-template-columns:1fr}}
 </style>
@@ -82,6 +83,7 @@
 
   <!-- editor -->
   <div id="editor" class="hidden">
+    <div class="card" style="padding:16px 22px"><div class="eyebrow">Site storage</div><div id="storage" class="hint">Checking…</div><div style="height:6px;background:#eee;border-radius:9px;margin-top:8px;overflow:hidden"><div id="storagebar" style="height:100%;width:0;background:var(--ink)"></div></div><p class="hint" style="margin:8px 0 0">Pick any video, any size. Big files get optimized in your browser before they upload. GitHub Pages sites can hold about 1 GB in total.</p></div>
     <section class="group" id="g-showreel">
       <div class="group-head"><div><div class="eyebrow">Top of the page</div><h2>Showreel</h2></div></div>
       <div id="list-showreel"></div>
@@ -103,13 +105,13 @@
   <button class="pill" id="publish" disabled>Publish changes</button>
 </div></div>
 
-<input type="file" id="pick-video" accept="video/mp4,video/quicktime,video/webm,video/*" class="hidden">
+<input type="file" id="pick-video" accept="video/*,.mov,.mp4,.m4v,.mkv,.webm" class="hidden">
 <input type="file" id="pick-image" accept="image/jpeg,image/png,image/webp" class="hidden">
 
 <script>
 (function(){
 'use strict';
-var MAX_MB = 90, WARN_MB = 40;
+var MAX_MB = 95, WARN_MB = 40;
 var store = {
   get: function(k){ try { return localStorage.getItem('lonimi:'+k); } catch(e){ return null; } },
   set: function(k,v){ try { localStorage.setItem('lonimi:'+k, v); } catch(e){} },
@@ -155,9 +157,17 @@ $('connect').onclick = function(){
     S.content = JSON.parse(text);
     store.set('owner', S.owner); store.set('repo', S.repo); store.set('token', S.token);
     $('signin').classList.add('hidden'); $('editor').classList.remove('hidden'); $('publishbar').classList.remove('hidden'); $('signout').classList.remove('hidden');
-    renderAll();
+    renderAll(); refreshStorage();
   }).catch(function(err){ setStatus($('signin-status'), 'Could not connect: ' + err.message, 'bad'); });
 };
+function refreshStorage(){
+  return api('/git/trees/'+S.branch+'?recursive=1').then(function(t){
+    var bytes = (t.tree||[]).reduce(function(sum, e){ return sum + (e.size || 0); }, 0), mb = bytes / 1048576;
+    $('storage').textContent = mb.toFixed(0) + ' MB used of about 1,000 MB' + (mb > 850 ? '. Nearly full: remove old videos or use links for new ones.' : '.');
+    $('storagebar').style.width = Math.min(100, mb / 10) + '%';
+    $('storagebar').style.background = mb > 850 ? 'var(--orange)' : 'var(--ink)';
+  }).catch(function(){ $('storage').textContent = 'Could not check storage right now.'; });
+}
 $('signout').onclick = function(){ store.del('token'); location.reload(); };
 if (store.get('token') && $('owner').value && $('repo').value) $('connect').click();
 
@@ -166,7 +176,7 @@ var SITE = function(p){ return p || ""; };
 function thumbHTML(item, kind){
   var pend = S.pending[item.id] || {};
   var src = pend.posterURL || (item.poster ? SITE(item.poster) : '');
-  var tag = pend.video ? 'new video' : (item.video ? 'video ✓' : 'no video');
+  var tag = pend.video ? 'new video' : (/^https?:/i.test(item.video||'') ? 'link ✓' : (item.video ? 'video ✓' : 'no video'));
   return '<div class="thumb'+(kind==='showreel'?' wide':'')+'">'+(src?'<img src="'+esc(src)+'" alt="">':'Empty')+'<span class="tag">'+tag+'</span></div>';
 }
 function itemHTML(kind, item, i, total){
@@ -184,9 +194,15 @@ function itemHTML(kind, item, i, total){
   }
   var a = '<button class="pill small" data-act="video">'+(item.video||(S.pending[item.id]||{}).video?'Replace video':'Upload video')+'</button>'+
           '<button class="pill small outline" data-act="image">Change cover image</button>'+
+          '<button class="pill small outline" data-act="link">Use a link instead</button>'+
           ((item.video||(S.pending[item.id]||{}).video)?'<button class="pill small outline" data-act="clearvideo">Remove video</button>':'');
+  var isLink = /^https?:/i.test(item.video||'');
+  var linkBox = '<div class="linkbox'+(isLink?'':' hidden')+'" data-linkbox><label>Video link (YouTube, Vimeo, Google Drive or a direct .mp4 link). No size limit.</label>'+
+          '<div class="fields"><div class="full"><input type="text" data-linkurl placeholder="https://youtu.be/…" value="'+esc(isLink?item.video:'')+'"></div>'+
+          '<div><select data-linkorient><option value="">Shape: automatic</option><option value="vertical"'+(item.orientation==='vertical'?' selected':'')+'>Vertical 9:16</option><option value="horizontal"'+(item.orientation==='horizontal'?' selected':'')+'>Wide 16:9</option></select></div>'+
+          '<div><button class="pill small" data-act="applylink" style="margin-top:4px">Use this link</button></div></div></div>';
   if (kind !== 'showreel') a += '<button class="pill small outline" data-act="up"'+(i===0?' disabled':'')+'>↑</button><button class="pill small outline" data-act="down"'+(i===total-1?' disabled':'')+'>↓</button><button class="pill small outline" data-act="delete">Delete</button>';
-  return '<div class="card" data-kind="'+kind+'" data-i="'+i+'"><div class="item">'+thumbHTML(item, kind)+'<div><div class="fields">'+f+'</div><div class="actions">'+a+'</div><div class="status" data-status></div></div></div></div>';
+  return '<div class="card" data-kind="'+kind+'" data-i="'+i+'"><div class="item">'+thumbHTML(item, kind)+'<div><div class="fields">'+f+'</div><div class="actions">'+a+'</div>'+linkBox+'<div class="status" data-status></div></div></div></div>';
 }
 function renderAll(){
   $('list-showreel').innerHTML = itemHTML('showreel', S.content.showreel = Object.assign({id:'showreel'}, S.content.showreel||{}), 0, 1);
@@ -228,7 +244,9 @@ document.addEventListener('click', function(e){
   var act = btn.dataset.act;
   if (act === 'video') { target = card; $('pick-video').value=''; $('pick-video').click(); }
   else if (act === 'image') { target = card; $('pick-image').value=''; $('pick-image').click(); }
-  else if (act === 'clearvideo') { if (item.video) S.remove.add(item.video); item.video = ''; if (S.pending[item.id]) { delete S.pending[item.id].video; } markDirty(); renderAll(); }
+  else if (act === 'clearvideo') { if (item.video) S.remove.add(item.video); item.video = ''; delete item.orientation; if (S.pending[item.id]) { delete S.pending[item.id].video; } markDirty(); renderAll(); }
+  else if (act === 'link') { card.querySelector('[data-linkbox]').classList.toggle('hidden'); var li = card.querySelector('[data-linkurl]'); if (li) li.focus(); }
+  else if (act === 'applylink') { applyLink(card, item); }
   else if (act === 'up' || act === 'down') { var arr = S.content[kind], j = act==='up'?i-1:i+1; var t = arr[i]; arr[i]=arr[j]; arr[j]=t; markDirty(); renderAll(); }
   else if (act === 'delete') {
     if (!confirmDelete(card)) return;
@@ -265,27 +283,118 @@ function grabFrame(file){
   });
 }
 
+function linkInfo(url){
+  var m;
+  if ((m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/i))) return { kind:'youtube', id:m[1], poster:'https://i.ytimg.com/vi/'+m[1]+'/hqdefault.jpg', vertical:/\/shorts\//i.test(url) };
+  if (/vimeo\.com\/(?:video\/)?\d+/i.test(url)) return { kind:'vimeo' };
+  if (/drive\.google\.com\//i.test(url)) return { kind:'drive' };
+  if (/\.(mp4|webm|m4v|mov|m3u8)(\?|#|$)/i.test(url)) return { kind:'file' };
+  return null;
+}
+function applyLink(card, item){
+  var st = card.querySelector('[data-status]');
+  var url = (card.querySelector('[data-linkurl]').value || '').trim();
+  var orient = card.querySelector('[data-linkorient]').value;
+  if (!/^https:\/\//i.test(url)) return setStatus(st, 'Paste a full link that starts with https://', 'bad');
+  var info = linkInfo(url);
+  if (!info) return setStatus(st, 'That link isn\'t one I can play. Use a YouTube, Vimeo or Google Drive link, or a direct link to an .mp4 file.', 'bad');
+  var p = S.pending[item.id];
+  if (p && p.video) delete p.video;
+  if (item.video && !/^https?:/i.test(item.video)) S.remove.add(item.video);
+  item.video = url;
+  if (orient) item.orientation = orient; else if (info.vertical) item.orientation = 'vertical'; else delete item.orientation;
+  var customCover = !!(item.poster && !/^https:\/\/(i\.ytimg\.com|i\.vimeocdn\.com)\//i.test(item.poster) && !(p && p.poster) && !/^(pexels-|poster-|posters\/)/.test(item.poster)) || !!(p && p.poster && p.poster.custom);
+  var done = function(msg){ markDirty(); renderAll(); var c = document.querySelector('.card[data-kind="'+card.dataset.kind+'"][data-i="'+card.dataset.i+'"] [data-status]'); setStatus(c, msg, 'ok'); };
+  if (customCover) return done('Link set. Your cover image stays. Press Publish changes to put it live.');
+  if (info.kind === 'youtube') { item.poster = info.poster; if (p) delete p.poster; return done('YouTube link set, with its thumbnail as the cover. Use "Change cover image" for a different frame. Press Publish changes to put it live.'); }
+  if (info.kind === 'vimeo') {
+    return fetch('https://vimeo.com/api/oembed.json?width=1280&url=' + encodeURIComponent(url)).then(function(r){ return r.ok ? r.json() : {}; })
+      .then(function(j){ if (j.thumbnail_url) { item.poster = j.thumbnail_url; if (p) delete p.poster; } if (j.duration && 'runtime' in item) item.runtime = hms(j.duration); done('Vimeo link set'+(j.thumbnail_url?', with its thumbnail as the cover':'')+'. Press Publish changes to put it live.'); })
+      .catch(function(){ done('Vimeo link set. Add a cover with "Change cover image". Press Publish changes to put it live.'); });
+  }
+  done('Link set. Add a cover with "Change cover image" so the card isn\'t blank. Press Publish changes to put it live.');
+}
+
+/* ---------- big-file support: optimize in the browser before uploading ---------- */
+var MiB = 1048576, KEEP_AS_IS_MB = 40, TARGET_BYTES = 88 * 1000 * 1000;
+var even = function(n){ return Math.max(2, Math.round(n / 2) * 2); };
+var mbLib = null;
+function loadOptimizer(){ return mbLib ? Promise.resolve(mbLib) : import('./mediabunny.min.mjs').then(function(m){ mbLib = m; return m; }); }
+
+async function prepareVideo(file, say){
+  var MB;
+  try { MB = await loadOptimizer(); } catch (e) { MB = null; }
+  if (!MB) {
+    if (file.size <= MAX_MB * MiB) return { file: file, note: '' };
+    throw new Error('The video optimizer could not load. Check your connection and try again.');
+  }
+  say('Checking video…');
+  var input = new MB.Input({ source: new MB.BlobSource(file), formats: MB.ALL_FORMATS });
+  var vt = await input.getPrimaryVideoTrack();
+  if (!vt) throw new Error('No video found in this file.');
+  var at = await input.getPrimaryAudioTrack();
+  var dur = await input.computeDuration();
+  var w = vt.displayWidth, h = vt.displayHeight, longSide = Math.max(w, h);
+  var isMp4 = /\.(mp4|m4v)$/i.test(file.name);
+  if (isMp4 && vt.codec === 'avc' && (!at || at.codec === 'aac') && longSide <= 1920 && file.size <= KEEP_AS_IS_MB * MiB)
+    return { file: file, note: 'Already web-ready, uploading as is.' };
+
+  var audioBps = at ? 128000 : 0;
+  var vbps = Math.floor(TARGET_BYTES * 8 / dur - audioBps - 40000);
+  var tLong = 1920, cap = 5000000;
+  if (vbps < 2000000) { tLong = 1280; cap = 3000000; }
+  if (vbps < 900000) { tLong = 854; cap = 1500000; }
+  if (vbps < 450000) throw new Error('At ' + Math.round(dur / 60) + ' minutes this video is too long to store on the site in good quality. Upload it to YouTube (unlisted is fine) or Vimeo, then press "Use a link instead".');
+  vbps = Math.min(vbps, cap);
+  tLong = Math.min(tLong, longSide);
+  var scale = tLong / longSide;
+  var video = { codec: 'avc', bitrate: vbps, forceTranscode: true };
+  if (w >= h) video.width = even(w * scale); else video.height = even(h * scale);
+  if (!(await MB.canEncodeVideo('avc'))) throw new Error('This browser can\'t compress video. Open this page in Chrome or Edge on a computer and try again.');
+  try { var stats = await vt.computePacketStats(150); if (stats && stats.averagePacketRate > 31 && vbps < 6000000) video.frameRate = 30; } catch (e) {}
+  var audio, audioNote = '';
+  if (at) {
+    if (at.codec === 'aac') audio = {};
+    else if (await MB.canEncodeAudio('aac')) audio = { codec: 'aac', bitrate: 128000 };
+    else { audio = { codec: 'opus', bitrate: 128000 }; audioNote = ' Sound was saved as Opus, which some older iPhones can\'t play.'; }
+  }
+  var output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
+  var conv = await MB.Conversion.init({ input: input, output: output, video: video, audio: audio });
+  if (!conv.isValid) throw new Error('This video can\'t be converted here (' + conv.discardedTracks.map(function(t){ return t.reason; }).join(', ') + '). Try exporting it as MP4.');
+  conv.onProgress = function(pr){ say('Optimizing for the web… ' + Math.round(pr * 100) + '% (keep this tab open)'); };
+  await conv.execute();
+  var out = new File([output.target.buffer], file.name.replace(/\.[^.]+$/, '') + '.mp4', { type: 'video/mp4' });
+  if (out.size > MAX_MB * MiB) throw new Error('Even after optimizing, this video is too big for GitHub. Upload it to YouTube or Vimeo and use "Use a link instead".');
+  var res = (video.width || Math.round(w * scale)) + '×' + (video.height || Math.round(h * scale));
+  return { file: out, note: 'Optimized ' + (file.size / MiB).toFixed(0) + ' MB → ' + (out.size / MiB).toFixed(1) + ' MB at ' + res + '.' + audioNote };
+}
+
+var busy = 0;
 $('pick-video').onchange = function(){
   var file = this.files[0], card = target; if (!file || !card) return;
-  var item = getItem(card), st = card.querySelector('[data-status]'), mb = file.size/1048576;
-  if (mb > MAX_MB) return setStatus(st, 'This file is '+mb.toFixed(0)+' MB. The limit is '+MAX_MB+' MB, so export a smaller MP4 (1080p or 720p) and try again.', 'bad');
-  setStatus(st, 'Reading video…', 'pending');
-  grabFrame(file).then(function(fr){
-    var ext = (file.name.split('.').pop()||'mp4').toLowerCase(); if (!/^(mp4|m4v|webm|mov)$/.test(ext)) ext = 'mp4';
-    var base = slug((item.title && item.title!=='Project title' ? item.title : '') || item.caption || file.name.replace(/\.[^.]+$/,'')) + '-' + Date.now().toString(36);
-    var p = S.pending[item.id] = S.pending[item.id] || {};
-    if (item.video) S.remove.add(item.video);
-    if (item.poster && /^posters\//.test(item.poster)) S.remove.add(item.poster);
-    p.video = { file:file, path:'videos/'+base+'.'+ext };
-    p.poster = { blob:fr.blob, path:'posters/'+base+'.jpg' };
-    p.posterURL = URL.createObjectURL(fr.blob);
-    item.video = p.video.path; item.poster = p.poster.path;
-    if ('runtime' in item || card.dataset.kind==='work') item.runtime = hms(fr.duration);
-    S.remove.delete(item.video); S.remove.delete(item.poster);
-    markDirty(); renderAll();
-    var st2 = document.querySelector('.card[data-kind="'+card.dataset.kind+'"][data-i="'+card.dataset.i+'"] [data-status]');
-    setStatus(st2, 'Ready: '+file.name+' ('+mb.toFixed(1)+' MB, '+hms(fr.duration)+').'+(mb>WARN_MB?' Large file: it will take longer to upload and to load for visitors.':'')+' Press Publish changes to put it live.', mb>WARN_MB?'pending':'ok');
-  }).catch(function(err){ setStatus(st, err.message, 'bad'); });
+  var item = getItem(card), st = card.querySelector('[data-status]');
+  var say = function(m){ setStatus(st, m, 'pending'); };
+  busy++; $('publish').disabled = true;
+  prepareVideo(file, say).then(function(prep){
+    var f = prep.file, mb = f.size / MiB;
+    say('Making a cover frame…');
+    return grabFrame(f).then(function(fr){
+      var base = slug((item.title && item.title!=='Project title' ? item.title : '') || item.caption || file.name.replace(/\.[^.]+$/,'')) + '-' + Date.now().toString(36);
+      var p = S.pending[item.id] = S.pending[item.id] || {};
+      if (item.video && !/^https?:/i.test(item.video)) S.remove.add(item.video);
+      if (item.poster && /^posters\//.test(item.poster)) S.remove.add(item.poster);
+      p.video = { file:f, path:'videos/'+base+'.mp4' };
+      p.poster = { blob:fr.blob, path:'posters/'+base+'.jpg' };
+      p.posterURL = URL.createObjectURL(fr.blob);
+      item.video = p.video.path; item.poster = p.poster.path; delete item.orientation;
+      if ('runtime' in item || card.dataset.kind==='work') item.runtime = hms(fr.duration);
+      S.remove.delete(item.video); S.remove.delete(item.poster);
+      markDirty(); renderAll();
+      var st2 = document.querySelector('.card[data-kind="'+card.dataset.kind+'"][data-i="'+card.dataset.i+'"] [data-status]');
+      setStatus(st2, 'Ready: ' + mb.toFixed(1) + ' MB, ' + hms(fr.duration) + '. ' + (prep.note ? prep.note + ' ' : '') + 'Press Publish changes to put it live.', 'ok');
+    });
+  }).catch(function(err){ setStatus(st, err.message || String(err), 'bad'); })
+    .then(function(){ busy--; updateBar(); if (busy > 0) $('publish').disabled = true; });
 };
 $('pick-image').onchange = function(){
   var file = this.files[0], card = target; if (!file || !card) return;
@@ -293,7 +402,7 @@ $('pick-image').onchange = function(){
   var ext = (file.type.split('/')[1]||'jpg').replace('jpeg','jpg');
   var p = S.pending[item.id] = S.pending[item.id] || {};
   if (item.poster && /^posters\//.test(item.poster)) S.remove.add(item.poster);
-  p.poster = { blob:file, path:'posters/'+slug(item.title||item.caption||'cover')+'-'+Date.now().toString(36)+'.'+ext };
+  p.poster = { custom:true, blob:file, path:'posters/'+slug(item.title||item.caption||'cover')+'-'+Date.now().toString(36)+'.'+ext };
   p.posterURL = URL.createObjectURL(file);
   item.poster = p.poster.path; S.remove.delete(item.poster);
   markDirty(); renderAll();
@@ -344,6 +453,7 @@ $('publish').onclick = function(){
     S.pending = {}; S.remove = new Set(); S.dirty = false;
     renderAll();
     log('Published. Your site updates in about a minute.');
+    refreshStorage();
   }).catch(function(err){
     log('Publishing failed: '+err.message+'. Nothing was changed on the site. Try again.');
     btn.disabled = false;
