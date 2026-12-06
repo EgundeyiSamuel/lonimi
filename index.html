@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LONIMI | Video Editor, Lagos</title>
+  <meta name="description" content="LONIMI is a video editor in Lagos, Nigeria, cutting YouTube videos, shorts and reels with clean pacing, colour and sound.">
+  <meta property="og:title" content="LONIMI | Video Editor, Lagos">
+  <meta property="og:description" content="Edits that keep people watching. Video editor in Lagos, Nigeria.">
+  <meta property="og:image" content="pexels-23384400.jpg">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="lucide.min.js" defer></script>
+  <link rel="stylesheet" href="style.css">
+ </head>
+ <body>
+  <header class="site-header">
+   <nav class="nav-inner wrap" aria-label="Main navigation">
+    <a class="brand" href="#top" aria-label="LONIMI home"><img src="logo.png" alt="LONIMI logo with LO play-button mark and wordmark"></a>
+    <div class="nav-links" id="nav-links">
+     <a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#about">About</a><a href="#contact">Contact</a>
+    </div>
+    <a class="pill nav-hire" href="#contact">Hire me <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><i data-lucide="menu" aria-hidden="true"></i></button>
+   </nav>
+  </header>
+  <main id="top">
+   <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+     <div class="hero-top">
+      <div>
+       <div class="eyebrow">INDEPENDENT VIDEO EDITOR / LAGOS, NIGERIA</div>
+       <h1 id="hero-title">EDITS THAT KEEP PEOPLE WATCHING.</h1>
+      </div>
+      <div class="hero-side">
+       <p>I'm LONIMI, a video editor in Lagos, Nigeria. I cut YouTube videos, shorts and reels with clean pacing, colour and sound.</p>
+       <div class="hero-actions">
+        <a class="pill" href="#work">View work <i data-lucide="arrow-down-right" aria-hidden="true"></i></a><a class="pill outline" href="#contact">Book a project</a>
+       </div>
+       <p class="availability"><span class="status-dot"></span>Available for new projects</p>
+      </div>
+     </div>
+     <button id="showreel-open" class="showreel" type="button" aria-label="Watch showreel"> <img id="showreel-image" src="pexels-23384400.jpg" alt="A professional cameraman captures footage in a creatively lit, moody setting, backlit by warm light."> <span class="frame-top"><span>THE SHOWREEL / PREVIEW</span><span class="timecode">00:01:24:12</span></span> <span class="play-circle"><i data-lucide="play" aria-hidden="true"></i></span> <span class="frame-bottom"><span class="watch">Watch showreel ↗</span><span>FRAME 001 / 024</span></span><span class="crop"></span> </button>
+     <p class="temp-note">Temporary portfolio imagery shown throughout.</p>
+    </div>
+   </section>
+   <div class="strip">
+    <p>LONG-FORM · SHORTS · REELS · COLOUR GRADING · SOUND DESIGN · MOTION GRAPHICS.</p>
+   </div>
+   <section id="work" class="section" aria-labelledby="work-title">
+    <div class="wrap">
+     <div class="section-head reveal">
+      <div>
+       <div class="eyebrow">01 / SELECTED WORK</div>
+       <h2 id="work-title" class="section-title">A CUT ABOVE.</h2>
+      </div>
+      <div class="filters" role="group" aria-label="Filter work">
+       <button class="filter active" type="button" data-filter="all" aria-pressed="true">All</button><button class="filter" type="button" data-filter="long-form" aria-pressed="false">Long-Form</button><button class="filter" type="button" data-filter="shorts" aria-pressed="false">Shorts</button><button class="filter" type="button" data-filter="reels" aria-pressed="false">Reels</button>
+      </div>
+     </div>
+     <div class="work-grid" id="work-grid"></div>
+     <p class="temp-note">Project titles, details and photographs are placeholders.</p>
+    </div>
+   </section>
+   <section id="short-form" class="shorts dark-band" aria-labelledby="short-title">
+    <div class="wrap">
+     <div class="section-head reveal">
+      <div>
+       <div class="eyebrow orange">02 / SHORT-FORM</div>
+       <h2 id="short-title" class="section-title">SMALL SCREEN.
+        <br>
+        BIG FEELING.</h2>
+      </div>
+      <span class="eyebrow">VERTICAL / 9:16</span>
+     </div>
+     <div class="short-grid" id="short-grid"></div>
+    </div>
+   </section>
+   <section id="services" class="section" aria-labelledby="services-title">
+    <div class="wrap">
+     <div class="section-head reveal">
+      <div>
+       <div class="eyebrow">03 / SERVICES</div>
+       <h2 id="services-title" class="section-title">THE WORK,
+        <br>
+        FRAME BY FRAME.</h2>
+      </div>
+     </div>
+     <div class="services-grid">
+      <article class="service-card reveal">
+       <i data-lucide="film" aria-hidden="true"></i>
+       <h3>Long-form YouTube editing</h3>
+       <p>Structured edits with clean pacing, story and retention in mind.</p>
+      </article>
+      <article class="service-card reveal">
+       <i data-lucide="smartphone" aria-hidden="true"></i>
+       <h3>Shorts and Reels</h3>
+       <p>Fast, focused cuts built for vertical viewing.</p>
+      </article>
+      <article class="service-card reveal">
+       <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+       <h3>Colour grading</h3>
+       <p>A considered look that gives every frame its own atmosphere.</p>
+      </article>
+      <article class="service-card reveal">
+       <i data-lucide="audio-lines" aria-hidden="true"></i>
+       <h3>Sound design and motion graphics</h3>
+       <p>The detail layer that makes an edit feel finished.</p>
+      </article>
+     </div>
+    </div>
+   </section>
+   <section id="process" class="section process" aria-labelledby="process-title">
+    <div class="wrap">
+     <div class="section-head reveal">
+      <div>
+       <div class="eyebrow">04 / PROCESS</div>
+       <h2 id="process-title" class="section-title">FROM RAW
+        <br>
+        TO READY.</h2>
+      </div>
+      <span class="timecode">IN → OUT</span>
+     </div>
+     <div class="timeline">
+      <article class="step reveal">
+       <span class="step-number">01 / 00:00:00</span>
+       <h3>Brief</h3>
+       <p>We align on the story, footage and direction.</p>
+      </article>
+      <article class="step reveal">
+       <span class="step-number">02 / 00:00:01</span>
+       <h3>First cut</h3>
+       <p>I shape the strongest version of the edit.</p>
+      </article>
+      <article class="step reveal">
+       <span class="step-number">03 / 00:00:02</span>
+       <h3>Revisions</h3>
+       <p>We refine the details until it feels right.</p>
+      </article>
+      <article class="step reveal">
+       <span class="step-number">04 / 00:00:03</span>
+       <h3>Final delivery</h3>
+       <p>Your finished edit, ready to publish.</p>
+      </article>
+     </div>
+    </div>
+   </section>
+   <section class="tools" aria-label="Tools">
+    <div class="wrap">
+     <div class="tools-row reveal">
+      <span class="eyebrow">TOOLS / WORKFLOW</span><strong>Premiere Pro</strong><strong>After Effects</strong><strong>DaVinci Resolve</strong><strong>CapCut</strong>
+     </div>
+    </div>
+   </section>
+   <section class="section quotes" aria-labelledby="testimonials-title">
+    <div class="wrap">
+     <div class="section-head reveal">
+      <div>
+       <div class="eyebrow">TESTIMONIALS / PLACEHOLDERS</div>
+       <h2 id="testimonials-title" class="section-title">THE WORD ON
+        <br>
+        THE WORK.</h2>
+      </div>
+     </div>
+     <div class="quote-grid">
+      <article class="quote-card reveal">
+       <span class="eyebrow">PLACEHOLDER / 01</span>
+       <blockquote>“Client testimonial goes here.”</blockquote>
+       <cite>Client name, Channel or brand</cite>
+      </article>
+      <article class="quote-card reveal">
+       <span class="eyebrow">PLACEHOLDER / 02</span>
+       <blockquote>“Client testimonial goes here.”</blockquote>
+       <cite>Client name, Channel or brand</cite>
+      </article>
+     </div>
+    </div>
+   </section>
+   <section id="about" class="section" aria-labelledby="about-title">
+    <div class="wrap">
+     <div class="about-grid">
+      <div class="reveal">
+       <div class="portrait">
+        <img src="pexels-16921783.jpg" alt="Temporary portrait of a man holding a vintage camera in a photo studio." loading="lazy"><span class="timecode">00:01:24:12</span><span class="crop"></span>
+       </div>
+       <p class="temp-note">Temporary portrait image — not a photograph of LONIMI.</p>
+      </div>
+      <div class="about-copy reveal">
+       <div class="eyebrow">05 / ABOUT</div>
+       <h2 id="about-title">BEHIND
+        <br>
+        THE CUT.</h2>
+       <p>Hi, I'm LONIMI. I'm a video editor in Lagos, Nigeria, and I help creators and brands turn raw footage into videos people finish watching. I care about pacing, story and the small details that make an edit feel polished.</p>
+      </div>
+     </div>
+    </div>
+   </section>
+   <section id="contact" class="contact dark-band" aria-labelledby="contact-title">
+    <div class="wrap">
+     <div class="eyebrow">LET'S TALK / NEXT PROJECT</div>
+     <h2 id="contact-title" class="reveal">GOT FOOTAGE? LET'S MAKE IT WORTH WATCHING.</h2>
+     <div class="contact-bottom">
+      <div class="contact-details">
+       <a href="mailto:hello.l0nimi@gmail.com">hello.l0nimi@gmail.com</a>
+       <a href="tel:+2348052883747">08052883747</a>
+      </div>
+      <div class="contact-actions">
+       <a class="pill" href="mailto:hello.l0nimi@gmail.com">Send an email <i data-lucide="arrow-up-right" aria-hidden="true"></i></a><a class="pill outline" href="https://wa.me/2348052883747" target="_blank" rel="noopener">Chat on WhatsApp <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      </div>
+     </div>
+    </div>
+   </section>
+  </main>
+  <footer class="footer">
+   <div class="footer-inner wrap">
+    <a class="brand" href="#top" aria-label="LONIMI home"><img src="logo.png" alt="LONIMI logo" loading="lazy"></a>
+    <nav class="footer-nav" aria-label="Footer navigation">
+     <a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#about">About</a><a href="#contact">Contact</a>
+    </nav>
+    <p>© 2026 LONIMI. Lagos, Nigeria.</p>
+   </div>
+  </footer>
+  <div id="player-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+   <div class="modal-panel" id="modal-panel">
+    <div class="modal-bar">
+     <span id="modal-title">Showreel</span><button id="modal-close" class="modal-close" type="button" aria-label="Close player"><i data-lucide="x" aria-hidden="true"></i></button>
+    </div>
+    <div class="modal-media" id="modal-media"></div>
+    <p class="modal-caption" id="modal-caption"></p>
+   </div>
+  </div>
+  <script src="app.js" defer></script>
+ </body>
+</html>

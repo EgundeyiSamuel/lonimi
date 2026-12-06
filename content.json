@@ -1,0 +1,85 @@
+{
+  "showreel": {
+    "title": "Showreel",
+    "caption": "",
+    "video": "",
+    "poster": "pexels-23384400.jpg"
+  },
+  "work": [
+    {
+      "id": "work-1",
+      "title": "Project title",
+      "meta": "Client · Format · Role",
+      "category": "long-form",
+      "runtime": "00:08:42",
+      "video": "",
+      "poster": "poster-euphoria-customer-review.jpg"
+    },
+    {
+      "id": "work-2",
+      "title": "Project title",
+      "meta": "Client · Format · Role",
+      "category": "long-form",
+      "runtime": "00:06:18",
+      "video": "",
+      "poster": ""
+    },
+    {
+      "id": "work-3",
+      "title": "Project title",
+      "meta": "Client · Format · Role",
+      "category": "long-form",
+      "runtime": "00:12:04",
+      "video": "",
+      "poster": ""
+    },
+    {
+      "id": "work-4",
+      "title": "Project title",
+      "meta": "Client · Format · Role",
+      "category": "reels",
+      "runtime": "00:00:45",
+      "video": "",
+      "poster": ""
+    },
+    {
+      "id": "work-5",
+      "title": "Project title",
+      "meta": "Client · Format · Role",
+      "category": "shorts",
+      "runtime": "00:00:38",
+      "video": "",
+      "poster": ""
+    }
+  ],
+  "shorts": [
+    {
+      "id": "short-1",
+      "caption": "SYDNEY TALKER x EUPHORIA RESTURANT",
+      "number": "01 / VERTICAL FRAME",
+      "video": "",
+      "poster": ""
+    },
+    {
+      "id": "short-2",
+      "caption": "FOLU STORMS x EJIRO AMOS TAFIRI",
+      "number": "02 / VERTICAL FRAME",
+      "video": "",
+      "poster": ""
+    },
+    {
+      "id": "short-3",
+      "caption": "SPIRALING SERIES",
+      "number": "03 / VERTICAL FRAME",
+      "video": "spiraling-pov-teaser.mp4",
+      "poster": "poster-spiraling-pov-teaser.jpg"
+    },
+    {
+      "id": "short-4",
+      "caption": "MATILDA WOODS",
+      "number": "04 / VERTICAL FRAME",
+      "video": "",
+      "poster": ""
+    }
+  ]
+}

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LONIMI | Upload &amp; edit</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#F4F2EE;--ink:#111110;--orange:#FF5A1F;--muted:#77746f;--line:#c9c6c0;--ok:#1f8a4c;--bad:#c0392b}
+  *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "DM Sans",sans-serif}
+  a{color:inherit}button,input,select{font:inherit}
+  .wrap{width:min(100% - 40px,1100px);margin-inline:auto}
+  header{border-bottom:1px solid var(--line);background:rgba(244,242,238,.95);position:sticky;top:0;z-index:5}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+  .bar img{height:38px}.bar .right{display:flex;gap:10px;align-items:center}
+  h1,h2,h3{font-family:"Space Grotesk",sans-serif;letter-spacing:-.04em;margin:0}
+  h1{font-size:clamp(34px,5vw,56px);line-height:.95;margin:40px 0 10px}
+  h2{font-size:28px;margin:0}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);border-radius:99px;background:var(--ink);color:#fff;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+  .pill.outline{background:transparent;color:var(--ink)}.pill.small{padding:6px 12px;font-size:12px}
+  .pill:hover{background:var(--orange);border-color:var(--orange);color:#111}
+  .pill[disabled]{opacity:.4;pointer-events:none}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0}
+  label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
+  input[type=text],input[type=password],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff}
+  .hint{font-size:13px;color:var(--muted)}
+  ol.steps{padding-left:20px}ol.steps li{margin:6px 0}
+  section.group{margin:44px 0}
+  .group-head{display:flex;justify-content:space-between;align-items:end;gap:12px;border-top:1px solid var(--ink);padding-top:14px;margin-bottom:6px}
+  .item{display:grid;grid-template-columns:130px 1fr;gap:20px;align-items:start}
+  .thumb{position:relative;background:#222;border-radius:10px;overflow:hidden;aspect-ratio:9/16;display:grid;place-items:center;color:#aaa;font-size:11px;text-align:center}
+  .thumb.wide{aspect-ratio:16/9}
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .thumb .tag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:2px 6px;font-size:10px}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .fields .full{grid-column:1/-1}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .status{font-size:12px;margin-top:8px}
+  .status.pending{color:var(--orange)}.status.bad{color:var(--bad)}.status.ok{color:var(--ok)}
+  .publish{position:sticky;bottom:0;background:var(--ink);color:#fff;padding:14px 0;margin-top:40px}
+  .publish .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .publish .pill{background:var(--orange);border-color:var(--orange);color:#111}
+  .publish .pill:hover{background:#fff;border-color:#fff}
+  #log{font-size:13px;opacity:.9}
+  .hidden{display:none!important}
+  @media(max-width:640px){.item{grid-template-columns:90px 1fr}.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a href="./"><img src="logo.png" alt="LONIMI"></a>
+  <div class="right"><a class="pill outline small" href="./" target="_blank" rel="noopener">View site ↗</a><button class="pill outline small hidden" id="signout">Sign out</button></div>
+</div></header>
+
+<main class="wrap">
+  <h1>UPLOAD &amp; EDIT.</h1>
+  <p class="hint">Add or replace videos and edit titles and captions. Everything you publish here goes live on your site in about a minute.</p>
+
+  <!-- sign in -->
+  <div class="card" id="signin">
+    <h2>Sign in</h2>
+    <p class="hint">This page saves straight to your site's GitHub repository, so it needs a GitHub key that can only change this one repository. You only do this once per device.</p>
+    <ol class="steps hint">
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new fine-grained token page</a> while signed in to the account that owns this site.</li>
+      <li>Give it a name like <b>LONIMI site</b> and pick an expiry. Under <b>Repository access</b> choose <b>Only select repositories</b> and pick this site's repository.</li>
+      <li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>. Leave everything else as it is.</li>
+      <li>Generate the token, copy it, and paste it below. It's stored only in this browser.</li>
+    </ol>
+    <div class="fields">
+      <div><label for="owner">GitHub account</label><input type="text" id="owner" autocomplete="off"></div>
+      <div><label for="repo">Repository</label><input type="text" id="repo" autocomplete="off"></div>
+      <div class="full"><label for="token">Token</label><input type="password" id="token" autocomplete="off" placeholder="github_pat_…"></div>
+    </div>
+    <div class="actions"><button class="pill" id="connect">Connect</button></div>
+    <div class="status" id="signin-status"></div>
+  </div>
+
+  <!-- editor -->
+  <div id="editor" class="hidden">
+    <section class="group" id="g-showreel">
+      <div class="group-head"><div><div class="eyebrow">Top of the page</div><h2>Showreel</h2></div></div>
+      <div id="list-showreel"></div>
+    </section>
+    <section class="group" id="g-work">
+      <div class="group-head"><div><div class="eyebrow">01 / Selected work</div><h2>Selected Work</h2></div><button class="pill small" data-add="work">+ Add project</button></div>
+      <p class="hint">The first project is the large featured card.</p>
+      <div id="list-work"></div>
+    </section>
+    <section class="group" id="g-shorts">
+      <div class="group-head"><div><div class="eyebrow">02 / Short-form</div><h2>Shorts &amp; Reels</h2></div><button class="pill small" data-add="shorts">+ Add short</button></div>
+      <div id="list-shorts"></div>
+    </section>
+  </div>
+</main>
+
+<div class="publish hidden" id="publishbar"><div class="wrap">
+  <div id="log">No changes yet.</div>
+  <button class="pill" id="publish" disabled>Publish changes</button>
+</div></div>
+
+<input type="file" id="pick-video" accept="video/mp4,video/quicktime,video/webm,video/*" class="hidden">
+<input type="file" id="pick-image" accept="image/jpeg,image/png,image/webp" class="hidden">
+
+<script>
+(function(){
+'use strict';
+var MAX_MB = 90, WARN_MB = 40;
+var store = {
+  get: function(k){ try { return localStorage.getItem('lonimi:'+k); } catch(e){ return null; } },
+  set: function(k,v){ try { localStorage.setItem('lonimi:'+k, v); } catch(e){} },
+  del: function(k){ try { localStorage.removeItem('lonimi:'+k); } catch(e){} }
+};
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+
+/* guess owner/repo from the address: <owner>.github.io/<repo>/admin/ or <owner>.github.io/admin/ */
+(function guess(){
+  var host = location.hostname, parts = location.pathname.split('/').filter(Boolean);
+  var owner = store.get('owner') || (/\.github\.io$/.test(host) ? host.split('.')[0] : '');
+  var repo = store.get('repo') || (parts.length > 1 && parts[0] !== 'admin' ? parts[0] : (owner ? owner + '.github.io' : ''));
+  $('owner').value = owner; $('repo').value = repo;
+  if (store.get('token')) $('token').value = store.get('token');
+})();
+
+var S = { owner:'', repo:'', token:'', branch:'main', content:null, pending:{}, remove:new Set(), dirty:false };
+
+function api(path, opts){
+  opts = opts || {};
+  var headers = { 'Authorization':'Bearer '+S.token, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' };
+  if (opts.raw) headers.Accept = 'application/vnd.github.raw+json';
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  return fetch('https://api.github.com/repos/'+S.owner+'/'+S.repo+path, { method: opts.method||'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
+    .then(function(r){
+      if (!r.ok) return r.text().then(function(t){ var m=t; try{ m=JSON.parse(t).message; }catch(e){} throw new Error(r.status+' '+m); });
+      return opts.raw ? r.text() : r.json();
+    });
+}
+
+function setStatus(el, msg, cls){ el.textContent = msg; el.className = 'status ' + (cls||''); }
+
+$('connect').onclick = function(){
+  S.owner = $('owner').value.trim(); S.repo = $('repo').value.trim(); S.token = $('token').value.trim();
+  if (!S.owner || !S.repo || !S.token) return setStatus($('signin-status'), 'Fill in all three fields.', 'bad');
+  setStatus($('signin-status'), 'Connecting…', 'pending');
+  api('').then(function(info){
+    if (!info.permissions || !info.permissions.push) throw new Error('This token can read the repository but not change it. Give it Contents: Read and write.');
+    S.branch = info.default_branch || 'main';
+    return api('/contents/content.json?ref='+encodeURIComponent(S.branch), { raw:true });
+  }).then(function(text){
+    S.content = JSON.parse(text);
+    store.set('owner', S.owner); store.set('repo', S.repo); store.set('token', S.token);
+    $('signin').classList.add('hidden'); $('editor').classList.remove('hidden'); $('publishbar').classList.remove('hidden'); $('signout').classList.remove('hidden');
+    renderAll();
+  }).catch(function(err){ setStatus($('signin-status'), 'Could not connect: ' + err.message, 'bad'); });
+};
+$('signout').onclick = function(){ store.del('token'); location.reload(); };
+if (store.get('token') && $('owner').value && $('repo').value) $('connect').click();
+
+/* ---------- rendering ---------- */
+var SITE = function(p){ return p || ""; };
+function thumbHTML(item, kind){
+  var pend = S.pending[item.id] || {};
+  var src = pend.posterURL || (item.poster ? SITE(item.poster) : '');
+  var tag = pend.video ? 'new video' : (item.video ? 'video ✓' : 'no video');
+  return '<div class="thumb'+(kind==='showreel'?' wide':'')+'">'+(src?'<img src="'+esc(src)+'" alt="">':'Empty')+'<span class="tag">'+tag+'</span></div>';
+}
+function itemHTML(kind, item, i, total){
+  var f = '';
+  if (kind === 'work') {
+    f = '<div class="full"><label>Title</label><input type="text" data-f="title" value="'+esc(item.title)+'"></div>'+
+        '<div class="full"><label>Details (client · format · role)</label><input type="text" data-f="meta" value="'+esc(item.meta)+'"></div>'+
+        '<div><label>Filter category</label><select data-f="category">'+['long-form','shorts','reels'].map(function(c){return '<option value="'+c+'"'+(item.category===c?' selected':'')+'>'+c+'</option>';}).join('')+'</select></div>'+
+        '<div><label>Runtime shown on card</label><input type="text" data-f="runtime" value="'+esc(item.runtime)+'"></div>';
+  } else if (kind === 'shorts') {
+    f = '<div class="full"><label>Caption</label><input type="text" data-f="caption" value="'+esc(item.caption)+'"></div>'+
+        '<div class="full"><label>Small line under it</label><input type="text" data-f="number" value="'+esc(item.number)+'"></div>';
+  } else {
+    f = '<div class="full"><label>Player title</label><input type="text" data-f="title" value="'+esc(item.title)+'"></div>';
+  }
+  var a = '<button class="pill small" data-act="video">'+(item.video||(S.pending[item.id]||{}).video?'Replace video':'Upload video')+'</button>'+
+          '<button class="pill small outline" data-act="image">Change cover image</button>'+
+          ((item.video||(S.pending[item.id]||{}).video)?'<button class="pill small outline" data-act="clearvideo">Remove video</button>':'');
+  if (kind !== 'showreel') a += '<button class="pill small outline" data-act="up"'+(i===0?' disabled':'')+'>↑</button><button class="pill small outline" data-act="down"'+(i===total-1?' disabled':'')+'>↓</button><button class="pill small outline" data-act="delete">Delete</button>';
+  return '<div class="card" data-kind="'+kind+'" data-i="'+i+'"><div class="item">'+thumbHTML(item, kind)+'<div><div class="fields">'+f+'</div><div class="actions">'+a+'</div><div class="status" data-status></div></div></div></div>';
+}
+function renderAll(){
+  $('list-showreel').innerHTML = itemHTML('showreel', S.content.showreel = Object.assign({id:'showreel'}, S.content.showreel||{}), 0, 1);
+  ['work','shorts'].forEach(function(k){
+    var arr = S.content[k] = S.content[k] || [];
+    $('list-'+k).innerHTML = arr.map(function(it,i){ if(!it.id) it.id = k+'-'+Math.random().toString(36).slice(2,8); return itemHTML(k,it,i,arr.length); }).join('') || '<p class="hint">Nothing here yet.</p>';
+  });
+  updateBar();
+}
+function getItem(card){ var k = card.dataset.kind, i = +card.dataset.i; return k==='showreel' ? S.content.showreel : S.content[k][i]; }
+function markDirty(){ S.dirty = true; updateBar(); }
+function updateBar(){
+  var n = Object.keys(S.pending).length;
+  $('log').textContent = S.dirty ? ('Unpublished changes' + (n ? ' · ' + n + ' new file set' + (n>1?'s':'') : '') + '.') : 'No changes yet.';
+  $('publish').disabled = !S.dirty;
+}
+
+document.addEventListener('input', function(e){
+  var card = e.target.closest('.card[data-kind]'); if (!card || !e.target.dataset.f) return;
+  getItem(card)[e.target.dataset.f] = e.target.value; markDirty();
+});
+document.addEventListener('change', function(e){
+  var card = e.target.closest('.card[data-kind]'); if (!card || !e.target.dataset.f) return;
+  getItem(card)[e.target.dataset.f] = e.target.value; markDirty();
+});
+
+var target = null;
+document.addEventListener('click', function(e){
+  var add = e.target.closest('[data-add]');
+  if (add) {
+    var k = add.dataset.add, arr = S.content[k];
+    var n = arr.length + 1;
+    arr.push(k === 'work' ? {id:'work-'+Date.now().toString(36), title:'Project title', meta:'Client · Format · Role', category:'shorts', runtime:'', video:'', poster:''}
+                          : {id:'short-'+Date.now().toString(36), caption:'Short caption', number:String(n).padStart(2,'0')+' / VERTICAL FRAME', video:'', poster:''});
+    markDirty(); renderAll(); return;
+  }
+  var btn = e.target.closest('[data-act]'); if (!btn) return;
+  var card = btn.closest('.card[data-kind]'), kind = card.dataset.kind, i = +card.dataset.i, item = getItem(card);
+  var act = btn.dataset.act;
+  if (act === 'video') { target = card; $('pick-video').value=''; $('pick-video').click(); }
+  else if (act === 'image') { target = card; $('pick-image').value=''; $('pick-image').click(); }
+  else if (act === 'clearvideo') { if (item.video) S.remove.add(item.video); item.video = ''; if (S.pending[item.id]) { delete S.pending[item.id].video; } markDirty(); renderAll(); }
+  else if (act === 'up' || act === 'down') { var arr = S.content[kind], j = act==='up'?i-1:i+1; var t = arr[i]; arr[i]=arr[j]; arr[j]=t; markDirty(); renderAll(); }
+  else if (act === 'delete') {
+    if (!confirmDelete(card)) return;
+    var arr2 = S.content[kind]; var gone = arr2.splice(i,1)[0];
+    if (gone.video) S.remove.add(gone.video); if (gone.poster && /^posters\//.test(gone.poster)) S.remove.add(gone.poster);
+    delete S.pending[gone.id]; markDirty(); renderAll();
+  }
+});
+function confirmDelete(card){
+  var st = card.querySelector('[data-status]');
+  if (card.dataset.armed) return true;
+  card.dataset.armed = '1'; setStatus(st, 'Press Delete again to remove this item. It disappears from the site when you publish.', 'pending');
+  setTimeout(function(){ delete card.dataset.armed; }, 6000);
+  return false;
+}
+
+function slug(s){ return String(s||'video').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'video'; }
+function hms(sec){ sec = Math.round(sec||0); var h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60; return [h,m,s].map(function(x){return String(x).padStart(2,'0');}).join(':'); }
+
+function grabFrame(file){
+  return new Promise(function(resolve, reject){
+    var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+    var url = URL.createObjectURL(file); v.src = url;
+    var fail = setTimeout(function(){ reject(new Error('This browser could not read the video. Upload an MP4 (H.264) file.')); }, 20000);
+    v.onerror = function(){ clearTimeout(fail); reject(new Error('This video format won\'t play in browsers. Export it as MP4 (H.264) and try again.')); };
+    v.onloadedmetadata = function(){ v.currentTime = Math.min(1.5, (v.duration||2) * 0.25); };
+    v.onseeked = function(){
+      clearTimeout(fail);
+      var w = v.videoWidth, h = v.videoHeight, sc = Math.min(1, 1280 / Math.max(w,h));
+      var c = document.createElement('canvas'); c.width = Math.round(w*sc); c.height = Math.round(h*sc);
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      c.toBlob(function(b){ URL.revokeObjectURL(url); resolve({ blob:b, duration:v.duration, w:w, h:h }); }, 'image/jpeg', 0.85);
+    };
+  });
+}
+
+$('pick-video').onchange = function(){
+  var file = this.files[0], card = target; if (!file || !card) return;
+  var item = getItem(card), st = card.querySelector('[data-status]'), mb = file.size/1048576;
+  if (mb > MAX_MB) return setStatus(st, 'This file is '+mb.toFixed(0)+' MB. The limit is '+MAX_MB+' MB, so export a smaller MP4 (1080p or 720p) and try again.', 'bad');
+  setStatus(st, 'Reading video…', 'pending');
+  grabFrame(file).then(function(fr){
+    var ext = (file.name.split('.').pop()||'mp4').toLowerCase(); if (!/^(mp4|m4v|webm|mov)$/.test(ext)) ext = 'mp4';
+    var base = slug((item.title && item.title!=='Project title' ? item.title : '') || item.caption || file.name.replace(/\.[^.]+$/,'')) + '-' + Date.now().toString(36);
+    var p = S.pending[item.id] = S.pending[item.id] || {};
+    if (item.video) S.remove.add(item.video);
+    if (item.poster && /^posters\//.test(item.poster)) S.remove.add(item.poster);
+    p.video = { file:file, path:'videos/'+base+'.'+ext };
+    p.poster = { blob:fr.blob, path:'posters/'+base+'.jpg' };
+    p.posterURL = URL.createObjectURL(fr.blob);
+    item.video = p.video.path; item.poster = p.poster.path;
+    if ('runtime' in item || card.dataset.kind==='work') item.runtime = hms(fr.duration);
+    S.remove.delete(item.video); S.remove.delete(item.poster);
+    markDirty(); renderAll();
+    var st2 = document.querySelector('.card[data-kind="'+card.dataset.kind+'"][data-i="'+card.dataset.i+'"] [data-status]');
+    setStatus(st2, 'Ready: '+file.name+' ('+mb.toFixed(1)+' MB, '+hms(fr.duration)+').'+(mb>WARN_MB?' Large file: it will take longer to upload and to load for visitors.':'')+' Press Publish changes to put it live.', mb>WARN_MB?'pending':'ok');
+  }).catch(function(err){ setStatus(st, err.message, 'bad'); });
+};
+$('pick-image').onchange = function(){
+  var file = this.files[0], card = target; if (!file || !card) return;
+  var item = getItem(card);
+  var ext = (file.type.split('/')[1]||'jpg').replace('jpeg','jpg');
+  var p = S.pending[item.id] = S.pending[item.id] || {};
+  if (item.poster && /^posters\//.test(item.poster)) S.remove.add(item.poster);
+  p.poster = { blob:file, path:'posters/'+slug(item.title||item.caption||'cover')+'-'+Date.now().toString(36)+'.'+ext };
+  p.posterURL = URL.createObjectURL(file);
+  item.poster = p.poster.path; S.remove.delete(item.poster);
+  markDirty(); renderAll();
+};
+
+/* ---------- publishing (one commit via the Git Data API) ---------- */
+function b64(blob){ return new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(String(r.result).split(',')[1]); }; r.onerror = rej; r.readAsDataURL(blob); }); }
+function utf8b64(str){ return btoa(unescape(encodeURIComponent(str))); }
+
+$('publish').onclick = function(){
+  var btn = this; btn.disabled = true;
+  var log = function(m){ $('log').textContent = m; };
+  var files = [];
+  Object.keys(S.pending).forEach(function(id){ var p = S.pending[id]; if (p.video) files.push({ path:p.video.path, blob:p.video.file }); if (p.poster) files.push({ path:p.poster.path, blob:p.poster.blob }); });
+  var clean = JSON.parse(JSON.stringify(S.content));
+  var json = JSON.stringify(clean, null, 2) + '\n';
+  var used = new Set(); clean.work.concat(clean.shorts, [clean.showreel]).forEach(function(it){ if (it.video) used.add(it.video); if (it.poster) used.add(it.poster); });
+  var removals = Array.from(S.remove).filter(function(p){ return p && !used.has(p) && /^(videos|posters)\//.test(p); });
+  var headSha, baseTree, entries = [];
+  log('Preparing…');
+  api('/git/ref/heads/'+S.branch).then(function(ref){
+    headSha = ref.object.sha; return api('/git/commits/'+headSha);
+  }).then(function(c){
+    baseTree = c.tree.sha;
+    return files.reduce(function(chain, f, idx){
+      return chain.then(function(){
+        log('Uploading '+(idx+1)+' of '+files.length+': '+f.path+' ('+(f.blob.size/1048576).toFixed(1)+' MB)…');
+        return b64(f.blob).then(function(data){ return api('/git/blobs', { method:'POST', body:{ content:data, encoding:'base64' } }); })
+          .then(function(b){ entries.push({ path:f.path, mode:'100644', type:'blob', sha:b.sha }); });
+      });
+    }, Promise.resolve());
+  }).then(function(){
+    log('Saving content…');
+    return api('/git/blobs', { method:'POST', body:{ content:utf8b64(json), encoding:'base64' } });
+  }).then(function(b){
+    entries.push({ path:'content.json', mode:'100644', type:'blob', sha:b.sha });
+    removals.forEach(function(p){ entries.push({ path:p, mode:'100644', type:'blob', sha:null }); });
+    return api('/git/trees', { method:'POST', body:{ base_tree:baseTree, tree:entries } }).catch(function(err){
+      if (!removals.length) throw err;           // a file we tried to delete may already be gone: retry without deletions
+      entries = entries.filter(function(e){ return e.sha !== null; });
+      return api('/git/trees', { method:'POST', body:{ base_tree:baseTree, tree:entries } });
+    });
+  }).then(function(tree){
+    return api('/git/commits', { method:'POST', body:{ message:'Update portfolio from upload page', tree:tree.sha, parents:[headSha] } });
+  }).then(function(commit){
+    return api('/git/refs/heads/'+S.branch, { method:'PATCH', body:{ sha:commit.sha } });
+  }).then(function(){
+    S.pending = {}; S.remove = new Set(); S.dirty = false;
+    renderAll();
+    log('Published. Your site updates in about a minute.');
+  }).catch(function(err){
+    log('Publishing failed: '+err.message+'. Nothing was changed on the site. Try again.');
+    btn.disabled = false;
+  });
+};
+})();
+</script>
+</body>
+</html>
