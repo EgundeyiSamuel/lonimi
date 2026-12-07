@@ -74,6 +74,13 @@
       "number": "04 / EXHIBITION @THE B.I.G 5 CONSTRUCT NIGERIA",
       "video": "videos/matilda-woods-mxc30qvm.mp4",
       "poster": "posters/matilda-woods-mxc30qvm.jpg"
+    },
+    {
+      "id": "short-mxdviaoj",
+      "caption": "Short caption",
+      "number": "04 / VERTICAL FRAME",
+      "video": "videos/short-caption-mxdvkt2q.mp4",
+      "poster": "posters/short-caption-mxdvkt2q.jpg"
     }
   ]
 }
