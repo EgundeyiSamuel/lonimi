@@ -1,20 +1,20 @@
 {
   "showreel": {
     "id": "showreel",
-    "title": "Showreel",
+    "title": "SPIRALING SERIES ",
     "caption": "",
-    "video": "",
-    "poster": "pexels-23384400.jpg"
+    "video": "https://youtu.be/i79WM7-lz2Y?si=p39TpFirHMWW-5Cv",
+    "poster": "https://i.ytimg.com/vi/i79WM7-lz2Y/hqdefault.jpg"
   },
   "work": [
     {
       "id": "work-1",
-      "title": "Project title",
-      "meta": "Client · Format · Role",
-      "category": "long-form",
-      "runtime": "00:08:42",
-      "video": "",
-      "poster": "poster-euphoria-customer-review.jpg"
+      "title": "SPIRALING SERIES",
+      "meta": "WANDE THOMAS · INTERVIEW · EDITOR",
+      "category": "shorts",
+      "runtime": "00:00:48",
+      "video": "videos/spiraling-reel-9x16-lonimi-mxcvu2ft.mp4",
+      "poster": "posters/spiraling-reel-9x16-lonimi-mxcvu2ft.jpg"
     },
     {
       "id": "work-2",
