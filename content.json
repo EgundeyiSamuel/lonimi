@@ -55,13 +55,6 @@
   ],
   "shorts": [
     {
-      "id": "short-1",
-      "caption": "SYDNEY TALKER x EUPHORIA RESTAURANT",
-      "number": "01 / VERTICAL FRAME",
-      "video": "",
-      "poster": ""
-    },
-    {
       "id": "short-2",
       "caption": "UNFILTERED PROJCT",
       "number": "02 / VERTICAL FRAME",
@@ -81,13 +74,6 @@
       "number": "04 / EXHIBITION @THE B.I.G 5 CONSTRUCT NIGERIA",
       "video": "videos/matilda-woods-mxc30qvm.mp4",
       "poster": "posters/matilda-woods-mxc30qvm.jpg"
-    },
-    {
-      "id": "short-mxcuv9ue",
-      "caption": "Short caption",
-      "number": "05 / VERTICAL FRAME",
-      "video": "",
-      "poster": ""
     }
   ]
 }
