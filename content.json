@@ -62,25 +62,25 @@
       "poster": "posters/folu-storms-x-ejiro-amos-tafiri-mxc3fo1u.jpg"
     },
     {
-      "id": "short-3",
-      "caption": "SPIRALING SERIES",
-      "number": "02 / KAVA EXCLUSIVE SERIES",
-      "video": "spiraling-pov-teaser.mp4",
-      "poster": "poster-spiraling-pov-teaser.jpg"
-    },
-    {
       "id": "short-4",
       "caption": "MATILDA WOODS",
-      "number": "03 / EXHIBITION @THE B.I.G 5 CONSTRUCT NIGERIA",
+      "number": "02 / EXHIBITION @THE B.I.G 5 CONSTRUCT NIGERIA",
       "video": "videos/matilda-woods-mxc30qvm.mp4",
       "poster": "posters/matilda-woods-mxc30qvm.jpg"
     },
     {
       "id": "short-mxdviaoj",
       "caption": "CUSTOMER REVIEW",
-      "number": "04 / EUPHORIA RESTAURANT",
+      "number": "03 / EUPHORIA RESTAURANT",
       "video": "videos/short-caption-mxdvkt2q.mp4",
       "poster": "posters/short-caption-mxdvkt2q.jpg"
+    },
+    {
+      "id": "short-3",
+      "caption": "SPIRALING SERIES",
+      "number": "04 / KAVA EXCLUSIVE SERIES",
+      "video": "spiraling-pov-teaser.mp4",
+      "poster": "poster-spiraling-pov-teaser.jpg"
     }
   ]
 }
