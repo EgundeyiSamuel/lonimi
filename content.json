@@ -11,7 +11,7 @@
       "id": "work-1",
       "title": "SPIRALING SERIES",
       "meta": "WANDE THOMAS · INTERVIEW · EDITOR",
-      "category": "shorts",
+      "category": "long-form",
       "runtime": "00:00:56",
       "video": "videos/spiraling-series-mxczfuyk.mp4",
       "poster": "posters/spiraling-series-mxdwptjo.png"
@@ -29,7 +29,7 @@
       "id": "work-3",
       "title": "GTCO FSHN WKND",
       "meta": "TAIWO · FASHION · EDITOR",
-      "category": "shorts",
+      "category": "reels",
       "runtime": "00:00:17",
       "video": "videos/img-0686-mxctt03z.mp4",
       "poster": "posters/gtco-fshn-wknd-mxdwzohm.jpg"
@@ -38,7 +38,7 @@
       "id": "work-4",
       "title": "SYDNEY TALKER",
       "meta": "EUPHORIA RESTAURANT · ADVRERT · EDITOR",
-      "category": "reels",
+      "category": "long-form",
       "runtime": "00:01:11",
       "video": "videos/1207-1-mxdrgtr7.mp4",
       "poster": "posters/sydney-talker-mxdwqnyr.png"
@@ -47,7 +47,7 @@
       "id": "work-5",
       "title": "LAGOS FASHION WEEK x EJIRO AMOS AFIRI",
       "meta": "FOLU STORMS · FASHION · EDITOR",
-      "category": "shorts",
+      "category": "reels",
       "runtime": "00:00:14",
       "video": "videos/img-0643-mxctxn4o.mp4",
       "poster": "posters/img-0643-mxctxn4o.jpg"
@@ -82,5 +82,9 @@
       "video": "videos/matilda-woods-mxc30qvm.mp4",
       "poster": "posters/matilda-woods-mxc30qvm.jpg"
     }
-  ]
+  ],
+  "about": {
+    "photo": "images/about-mxdxqf7o.jpg",
+    "position": "center"
+  }
 }
